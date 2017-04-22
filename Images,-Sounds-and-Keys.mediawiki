@@ -1,0 +1,224 @@
+== The Basics ==
+
+VCards can hold data such as images, sounds and encryption keys. These pieces of data are converted to BASE64 text encoding and embedded into the VCard. Of course with such large data the text must be folded which is rightly done according to the MIME-DIR specification, this is unless specified other wise using a custom Binary Folding Scheme.
+
+CardMe provides tools in its <code>util</code> package to read a file and return a byte array, encode and decode BASE64 text to bytes and back again, as well as other tools for folding and unfolding. So do not worry about these details as they are all taken care of.
+
+The RFC-2426 standard states that each one of these binary types can be one of the IANA registered media types or a non-standard type. So CardMe provides you with a painful list of IANA registered types for images, sounds and keys. Within them is a special registered type called <code>NON_STANDARD</code> which is used if a non-standard type has been detected and used.
+
+== Adding Photo, Logo, Sound and Key ==
+
+Adding files such as photos, logos or sounds can be done by embedding the file in the VCard or by referencing a URI.
+
+'''Embedding'''
+<pre>
+PhotoFeature photo = new PhotoType();
+photo.setCompression(false);
+photo.setEncodingType(EncodingType.BINARY);
+photo.setImageMediaType(ImageMediaType.PNG);
+byte[] tuxPicture = Util.getFileAsBytes(new File("/home/george/images/smallTux.png"));
+photo.setPhoto(tuxPicture);
+vcard.addPhoto(photo);
+</pre>
+
+As you may have noticed we set the compression to false. This is the GZIP compression that you can optionally choose to use when embedding a file. By default compression is turned off because of 2 reasons:
+<ol>
+  <li>Not many app may support or recognize the compression</li>
+  <li>Compression may make the file larger than it is</li>
+</ol>
+
+Photos, logos and sounds are set by giving it the file in bytes and let CardMe handle the conversion of bytes to and from BASE64.
+
+'''URI'''
+<pre>
+SoundFeature sound = new SoundType();
+sound.setCompression(false);
+sound.setEncodingType(EncodingType.BINARY);
+sound.setAudioMediaType(AudioMediaType.OGG);
+sound.setSoundURI(new File("/home/george/sounds/myVoice.ogg").toURI());
+vcard.addSound(sound);
+</pre>
+
+When setting a file as a URI we simply just ignore that there are any bytes. The presence of a URI will be detected over the bytes if its not set.
+
+Keys are added in exactly the same manner:
+<pre>
+KeyFeature key = new KeyType();
+key.setKeyTextType(KeyTextType.GPG);
+key.setEncodingType(EncodingType.BINARY);
+byte[] keyBytes = Util.getFileAsBytes(new File("/home/george/mykey.gpg"));
+key.setKey(keyBytes);
+vcard.addKey(key);
+</pre>
+
+== IANA Registered Types ==
+
+'''Image Types'''
+<ul>
+  <li>'''CGM''': image/cgm, .cgm</li>
+  <li>'''JP2''': image/jp2, .jp2</li>
+  <li>'''JPM''': image/jpm, .jpm</li>
+  <li>'''JPX''': image/jpx, .jpf</li>
+  <li>'''NAPLPS''': image/naplps</li>
+  <li>'''PNG''': image/png, .png</li>
+  <li>'''BTIF''': .image/prs.btif, .btif</li>
+  <li>'''PTI''': image/prs.pti, .pti</li>
+  <li>'''DJVU''': image/vnd.djvu, .djvu</li>
+  <li>'''SVF''': image/vnd.svf, .svf</li>
+  <li>'''WBMP''': image/vnd.wap.wbmp, .wbmp</li>
+  <li>'''PSD''': image/vnd.adobe.photoshop, .psd</li>
+  <li>'''INF2''': image/vnd.cns.inf2</li>
+  <li>'''DWG''': image/vnd.dwg, .dwg</li>
+  <li>'''DXF''': image/vnd.dxf, .dxf</li>
+  <li>'''FBS''': image/vnd.fastbidsheet, .fbs</li>
+  <li>'''FPX''': image/vnd.fpx, .fpx</li>
+  <li>'''FST''': image/vnd.fst, .fst</li>
+  <li>'''MMR''': image/vnd.fujixerox.edmics-mmr, .mmr</li>
+  <li>'''RLC''': image/vnd.fujixerox.edmics-rlc, .rlc</li>
+  <li>'''PGB''': image/vnd.globalgraphics.pgb, .pgb</li>
+  <li>'''ICO''': image/vnd.microsoft.icon, .ico</li>
+  <li>'''MIX''': image/vnd.mix</li>
+  <li>'''MDI''': image/vnd.ms-modi, .mdi</li>
+  <li>'''PIC''': image/vnd.radiance, .pic</li>
+  <li>'''SPNG''': image/vnd.sealed.png, .spng</li>
+  <li>'''SGIF''': image/vnd.sealedmedia.softseal.gif, .sgif</li>
+  <li>'''SJPG''': image/vnd.sealedmedia.softseal.jpg, .sjpg</li>
+  <li>'''XIF''': image/vnd.xiff, .xif</li>
+  <li>'''JPEG''': image/jpeg, .jpg</li>
+</ul>
+
+'''Audio Types'''
+<ul>
+  <li>'''GPP3''': aduio/3gpp</li>
+  <li>'''GPP2''': aduio/3gpp2</li>
+  <li>'''AC3''': aduio/ac3, .ac3</li>
+  <li>'''AMR''': aduio/amr, .amr</li>
+  <li>'''AMR_WB''': aduio/amr-wb, .amr-wb</li>
+  <li>'''AMR_WB_PLUS''': aduio/amr-wb+, .amr-wb+</li>
+  <li>'''ASC''': aduio/asc</li>
+  <li>'''ATRAC_ADVANCED_LOSSLESS''': aduio/atrac-advanced-lossless</li>
+  <li>'''ATRAC_X''': aduio/atrac-x</li>
+  <li>'''ATRAC3''': aduio/atrac3</li>
+  <li>'''BASIC''': aduio/basic</li>
+  <li>'''BV16''': aduio/bv16</li>
+  <li>'''BV32''': aduio/bv32</li>
+  <li>'''CLEARMODE''': aduio/clearmode</li>
+  <li>'''CN''': aduio/cn</li>
+  <li>'''DAT12''': aduio/dat12</li>
+  <li>'''DLS''': aduio/dls</li>
+  <li>'''DSR_ES201108''': aduio/dsr-es201108</li>
+  <li>'''DSR_ES202050''': aduio/dsr-es202050</li>
+  <li>'''DSR_ES202211''': aduio/dsr-es202211</li>
+  <li>'''DSR_ES202212''': aduio/dsr-es202212</li>
+  <li>'''EAC3''': aduio/eac3, .eac3</li>
+  <li>'''DVI4''': aduio/dvi4</li>
+  <li>'''EVRC''': aduio/evrc</li>
+  <li>'''EVRC0''': aduio/evrc0</li>
+  <li>'''EVRC1''': aduio/evrc1</li>
+  <li>'''EVRCB''': aduio/evrcb</li>
+  <li>'''EVRCB0''': aduio/evrcb0</li>
+  <li>'''EVRCB1''': aduio/evrcb1</li>
+  <li>'''EVRC_QCP''': aduio/evrc-qcp</li>
+  <li>'''EVRCWB''': aduio/evrcwb</li>
+  <li>'''EVRCWB0''': aduio/evrcwb0</li>
+  <li>'''EVRCWB1''': aduio/evrcwb1</li>
+  <li>'''G719''': aduio/g719</li>
+  <li>'''G722''': aduio/g722</li>
+  <li>'''G7221''': aduio/g7221</li>
+  <li>'''G723''': aduio/g723</li>
+  <li>'''G726_16''': aduio/g726-16</li>
+  <li>'''G726_24''': aduio/g726-24</li>
+  <li>'''G726_32''': aduio/g726-32</li>
+  <li>'''G726_40''': aduio/g726-40</li>
+  <li>'''G728''': aduio/g728</li>
+  <li>'''G729''': aduio/g729</li>
+  <li>'''G7291''': aduio/g7291</li>
+  <li>'''G729D''': aduio/g729d</li>
+  <li>'''G729E''': aduio/g729e</li>
+  <li>'''GSM''': aduio/gsm</li>
+  <li>'''GSM_EFR''': aduio/gsm-efr</li>
+  <li>'''ILBC''': aduio/ilbc</li>
+  <li>'''L8''': aduio/l8</li>
+  <li>'''L16''': aduio/l16</li>
+  <li>'''L20''': aduio/l20</li>
+  <li>'''L24''': aduio/l24</li>
+  <li>'''LPC''': aduio/lpc</li>
+  <li>'''MOBILE_XMF''': aduio/mobile-xmf</li>
+  <li>'''MPA''': aduio/mpa, .mpa</li>
+  <li>'''MP4''': aduio/mp4, .mp4</li>
+  <li>'''MP$_LATM''': aduio/mp4-latm</li>
+  <li>'''MPA_ROBUST''': aduio/mpa-robust</li>
+  <li>'''MPEG''': aduio/mpeg, .mpeg</li>
+  <li>'''MPEG4_GENERIC''': aduio/mpeg4-generic, .mpeg</li>
+  <li>'''OGG''': aduio/ogg, .ogg</li>
+  <li>'''PARITYFEC_1D_INT''': audio/1d-interleaved-parityfec</li>
+  <li>'''PARITYFEC''': aduio/parityfec</li>
+  <li>'''PCMA''': aduio/pcma</li>
+  <li>'''PCMA_WB''': aduio/pcma-wb</li>
+  <li>'''PCMU''': aduio/pcmu</li>
+  <li>'''PCMU_WB''': aduio/pcmu-wb</li>
+  <li>'''PRS_SID''': aduio/prs.sid, .sid</li>
+  <li>'''QCELP''': aduio/qcelp</li>
+  <li>'''RED''': aduio/red</li>
+  <li>'''RTP_MIDI''': aduio/rtp-midi</li>
+  <li>'''RTX''': aduio/rtx</li>
+  <li>'''SMV''': aduio/smv</li>
+  <li>'''SMV0''': aduio/smv0</li>
+  <li>'''SMV_QCP''': aduio/smv-qcp</li>
+  <li>'''SPEEX''': aduio/speex</li>
+  <li>'''T140C''': aduio/t140c</li>
+  <li>'''T38''': aduio/t38</li>
+  <li>'''TELEPHONE_EVENT''': aduio/telephone-event</li>
+  <li>'''TONE''': aduio/tone</li>
+  <li>'''UEMCLIP''': aduio/uemclip</li>
+  <li>'''ULPFEC''': aduio/ulpfec</li>
+  <li>'''VDVI''': aduio/vdvi</li>
+  <li>'''VMR_WB''': aduio/vmr-wb</li>
+  <li>'''VORBIS''': aduio/vorbis</li>
+  <li>'''VORBIS_CONFIG''': aduio/vorbis-config</li>
+  <li>'''RTP_ENC_AESCM128''': aduio/rtp-enc-aescm128</li>
+  <li>'''SP_MIDI''': aduio/sp-midi , .mid</li>
+  <li>'''GPP3_IUFP''': aduio/vnd.3gpp.iufp</li>
+  <li>'''SB4''': aduio/vnd.4sb</li>
+  <li>'''AUDIOKOZ''': aduio/vnd.audiokoz, .koz</li>
+  <li>'''CELP''': aduio/vnd.CELP</li>
+  <li>'''NSE''': aduio/vnd.cisco.com</li>
+  <li>'''CMLES_RADIO_EVENTS''': aduio/vnd.cmles.radio-events</li>
+  <li>'''CNS_ANP1''': aduio/vnd.cns.anp1</li>
+  <li>'''CNS_INF1''': aduio/vnd.cns.inf1</li>
+  <li>'''EOL''': aduio/vnd.digital-winds, .eol</li>
+  <li>'''DLNA_ADTS''': aduio/vnd.dlna.adts</li>
+  <li>'''HEAAC1''': aduio/vnd.dolby.heaac.1</li>
+  <li>'''HEAAC2''': aduio/vnd.dolby.heaac.2</li>
+  <li>'''MPL''': aduio/vnd.dolby.mlp, .mpl</li>
+  <li>'''MPS''': aduio/vnd.dolby.mps</li>
+  <li>'''PL2''': aduio/vnd.dolby.pl2</li>
+  <li>'''PL2X''': aduio/vnd.dolby.pl2x</li>
+  <li>'''PL2Z''': aduio/vnd.dolby.pl2z</li>
+  <li>'''PULSE_1''': aduio/vnd.dolby.pulse.1</li>
+  <li>'''DRA''': aduio/vnd.dra</li>
+  <li>'''DTS''': aduio/vnd.dts, .WAV</li>
+  <li>'''DTSHD''': aduio/vnd.dts.hd, .dtshd</li>
+  <li>'''PLJ''': aduio/vnd.everad.plj, .plj</li>
+  <li>'''AUDIO''': aduio/vnd.hns.audio, .rm</li>
+  <li>'''LVP''': aduio/vnd.lucent.voice, .lvp</li>
+  <li>'''PYA''': aduio/vnd.ms-playready.media.pya, .pya</li>
+  <li>'''MXMF''': aduio/vnd.nokia.mobile-xmf, .mxmf</li>
+  <li>'''VBK''': aduio/vnd.nortel.vbk, .vbk</li>
+  <li>'''ECELP4800''': aduio/vnd.nuera.ecelp4800, .ecelp4800</li>
+  <li>'''ECELP7470''': aduio/vnd.nuera.ecelp7470, .ecelp7470</li>
+  <li>'''ECELP9600''': aduio/vnd.nuera.ecelp9600, .ecelp9600</li>
+  <li>'''SBC''': aduio/vnd.octel.sbc</li>
+  <li>'''KADPCM32''': aduio/vnd.rhetorex.32kadpcm</li>
+  <li>'''SMP3''': aduio/vnd.sealedmedia.softseal.mpeg, .smp3</li>
+  <li>'''CVSD''': aduio/vnd.vmx.cvsd</li>
+</ul>
+
+'''Key Types'''
+<ul>
+  <li>'''PGP:''' PGP, .pgp</li>
+  <li>'''GPG:''' GPG, .gpg</li>
+  <li>'''X509:''' X509</li>
+  <li>'''B:''' B</li>
+</ul>
+
