@@ -1,0 +1,21 @@
+== What is CardMe ? ==
+
+<p>CardME is a set of interfaces to implement the VCard 3.0 RFC-2426 specification. CardMe is written in Java and requires at least Java 1.5 to fully function. CardMe, although providing a full set of interfaces that allow programmer to implement VCards in their own way, has its own implementation available for those who want to use something "out of the box." This includes a VCard parser to read in VCard data and represent them as Object Oriented Java objects. A writer is also provided to convert the Java objects into VCard textual data according to the RFC-2426 specifications.</p>
+
+<p>CardMe also supports robust exception handling and error reporting. Should any error occur in the parsing, writing, malformed data or anything that would cause undesirable side effects are caught and logged into a special error interface. This interface can be retrieved from within CardMe and the errors iterated for viewing.</p>
+
+<p>CardMe as well supports multiple compatibility modes to support reading and writing VCard in various non-RFC-2426 standard ways. This allows users with a lot of flexibility when using this library.</p>
+
+== How to Use CardMe ==
+
+[[Creating a VCard]]<br/>
+[[Reading a VCard]]<br/>
+[[Writing a VCard]]<br/>
+[[Images, Sounds and Keys]]<br/>
+[[Handling VCard Errors]]<br/>
+[[A Note About Compatibility Modes]]<br/>
+[[VCard JUnit Test Cases]]<br/>
+[[VCard Utilities]]<br/>
+[[ISO Utilities]]<br/>
+[[Encoding / Decoding]]<br/>
+[[Database Persistence]]<br/>
