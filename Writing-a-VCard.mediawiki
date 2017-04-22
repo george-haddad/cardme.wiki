@@ -1,0 +1,68 @@
+== The Basics ==
+
+<p>VCards are written into a textual form using the VCardWriter. Its purpose is to read the VCard object that has been set and from it build a VCard string suitable to be written to a file (or kept as a String.) The way it functions is relatively quite simple, you set a VCard and invoke <code>buildVCardString()</code> and it returns a java String. Also note that the VCardWriter has a <code>hasErrors()</code> method that returns true if the current VCard that was being built produced errors.
+
+Advanced Options:
+<ul>
+  <li>'''setOutputVersion:''' Sets which version of the VCard standard it should use. Currently only V3.0 is supported.</li>
+  <li>'''setFoldingScheme:''' Sets the scheme used for folding long lines. This only affects non-binary lines.</li>
+  <li>'''setBinaryFoldingScheme:''' Sets the scheme used for folding binary lines, such as those for PHOTO, KEY, SOUND and LOGO</li>
+  <li>'''setCompatibilityMode:''' Sets the compatibility mode to use when building the output</li>
+  <li>'''setEOL:''' Sets the the End of Line character to be used, by default the RFC-2426 standard CR+LF is used</li>
+</ul>
+
+
+
+== Writing a Simple VCard ==
+
+<pre>
+//Assume variable vcard has already been created.
+
+VCardWriter writer = new VCardWriter();
+writer.setVCard(vcard);
+String vString = writer.buildVCardString();
+System.out.println(vString);
+</pre>
+
+== Writing VCard With Advanced Options ==
+
+<pre>
+//Assume variable vcard has already been created.
+
+VCardWriter writer = new VCardWriter();
+writer.setOutputVersion(VCardVersion.V3_0);
+writer.setCompatibilityMode(CompatibilityMode.RFC2426);
+writer.setFoldingScheme(FoldingScheme.MIME_DIR);
+writer.setBinaryfoldingScheme(BinaryFoldingScheme.MIME_DIR);
+writer.setEOL(VCardUtils.LF);
+writer.setVCard(vcard);
+String vString = writer.buildVCardString();
+
+System.out.println(vString);
+</pre>
+
+== Writing VCard & Check For Errors ==
+
+<pre>
+//Assume variable vcard has already been created.
+
+VCardWriter writer = new VCardWriter();
+writer.setOutputVersion(VCardVersion.V3_0);
+writer.setCompatibilityMode(CompatibilityMode.RFC2426);
+writer.setFoldingScheme(FoldingScheme.MIME_DIR);
+writer.setBinaryfoldingScheme(BinaryFoldingScheme.MIME_DIR);
+writer.setEOL(VCardUtils.LF);
+writer.setVCard(vcard);
+String vString = writer.buildVCardString();
+
+if(writer.hasErrors()) {
+	List<VCardError> errors = vcard.getErrors();
+	for(int j = 0; j < errors.size(); j++) {
+		System.out.println(errors.get(j).getErrorMessage());
+		System.out.println(errors.get(j).getSeverity());
+		System.out.println(StringUtil.formatException(errors.get(j).getError()));
+	}
+}
+
+System.out.println(vString);
+</pre>
