@@ -1,0 +1,31 @@
+== The Basics ==
+
+The basic idea behind CardMe's error handling interface <code>VCardErrorHandling</code> is to catch any VCard related errors in one place so that they may be reviewed and handled (either automatically or manually). The VCardEngine and VCardWriter are aware if the VCard supports this interface or not. VCard errors occur when parsing a VCard and when writing a VCard.
+
+== Exceptions ==
+
+There are 2 main type of exceptions used in CardMe
+
+<ul>
+  <li>'''VCardException:''' Thrown when there is a serious error that will most likely prevent CardMe from continuing further</li>
+  <li>'''VCardBuildException:''' Thrown when there is a parsing or writing error. Usually these errors are caught, logged and CardMe continues to work</li>
+</ul>
+
+== To Throw or Not to Throw ==
+
+When a VCard implements the <code>VCardErrorHandling</code> interface there is an option to throw exceptions or not. When flagging a VCard to throw exceptions it means that any exception that occurs (fatal or minor) will cause the reading or writing process to terminate. If flagged to not throw exceptions then all exceptions are caught and logged into the VCard object. These exceptions can been access through the <code>getErrors()</code> method. Though don't be fooled, a VCard exception can be thrown by the <code>VCardEngine</code> or <code>VCardWriter</code> it self if an error occurs (concerning a VCard) and it can not move forwards.
+
+Other exceptions such as your average <code>IOException</code>, <code>NullPointerException</code> and the rest are set to be thrown in case of errors not relating to VCards.
+
+== Viewing VCard Errors ==
+
+Errors in VCards can be viewed by accessing the <code>getErrors()</code> method. This returns a List of <code>VCardError</code> objects. These objects contain:
+
+<ul>
+  <li>Error Message</li>
+  <li>Throwable that was caught</li>
+  <li>Severity Rating</li>
+</ul>
+
+CardMe also provides a helper method called <code>formatException()</code> in the class <code>StringUtil</code> that will format an exception object's stack trace like you would see it in the console.
+
