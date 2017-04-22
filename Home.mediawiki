@@ -14,8 +14,3 @@
 [[Images, Sounds and Keys]]<br/>
 [[Handling VCard Errors]]<br/>
 [[A Note About Compatibility Modes]]<br/>
-[[VCard JUnit Test Cases]]<br/>
-[[VCard Utilities]]<br/>
-[[ISO Utilities]]<br/>
-[[Encoding / Decoding]]<br/>
-[[Database Persistence]]<br/>
