@@ -1,0 +1,109 @@
+== What Are Compatibility Modes ? ==
+
+<p>During the development of CardMe it has been noticed that although there are standards such as MIME-DIR and RFC-2426 dictating how VCards should be formatted, there are some applications/organizations that decided to do things their own way thus breaking these standards. This is not to say that there may be a few points in the RFC-2426 that can be called in to question.</p>
+
+<p>Either way, programmers have to deal with these changes in VCard formats from program to program. This is where CardMe has been enhanced to include compatibility modes. These modes, when switch on, will handle application specific formatting.
+
+<ul>
+  <li>Reading application specific formatting to be represented in a CardMe VCard object</li>
+  <li>Writing a CardMe VCard object in a specific format so the target application can import it correctly</li>
+</ul>
+</p>
+
+== Compatibility Modes ==
+
+<ul>
+  <li>MS_OUTLOOK</li>
+  <ol>
+    <li>The parameter type &quot;WORK&quot; is added to the URL feature</li>
+    <li>Encoding parameter type uses BASE64 instead of B</li>
+    <li>Base64 encoded text start on a new line and end with a new line (v2.1 style)</li>
+    <li>Folds base64 encoded text at 72 characters instead of 75</li>
+    <li>Compensates for missing mandatory semi-colons in name (N type) when parsing</li>
+    <li>Compensates for missing = sign delimiting parameter types in PHOTO, LOGO, SOUND and KEY types when parsing</li>
+  </ol>
+
+  <li>I_PHONE</li>
+  <ol>
+    <li>Encoding parameter type uses BASE64 instead of B</li>
+    <li>Compensates for missing = sign delimiting parameter types in PHOTO, LOGO, SOUND and KEY types when parsing</li>
+    <li>Special characters in the URL feature are escaped</li>
+  </ol>
+
+  <li>MAC_ADDRESS_BOOK</li>
+  <ol>
+    <li>Folds lines at 76 characters instead of 75</li>
+    <li>Base64 encoded text start on a new line and end with a new line (v2.1 style)</li>
+    <li>Folds base64 encoded text at 72 characters instead of 75</li>
+    <li>Does not include the ENCODING parameter type for PHOTOs</li>
+    <li>Compensates for missing = sign delimiting parameter types in PHOTO, LOGO, SOUND and KEY types when parsing</li>
+  </ol>
+
+  <li>KDE_ADDRESS_BOOK</li>
+  <ol>
+    <li>Uses escaped commas in the CATEGORIES feature when there is more than one category. The RFC-2426 explicitly states "One or more text values separated by a COMMA character"</li>
+    <li>Escapes commas in CATEGORIES feature when writing vcard</li>
+  </ol>
+  
+  <li>GMAIL</li>
+  <ol>
+      <li>Special characters in the URL feature are escaped</li>
+  </ol>
+
+  <li>iOS Exporter</li>
+  <ol>
+      <li>Special characters in the URL feature are escaped</li>
+      <li>Escapes special characters in the TEL type value.</p>
+  </ol>
+   
+</ul>
+
+<p>Should anyone happen to find an application that is acting quirky, please inform the developer of that application to fix their code. If they are really stubborn or big (Like Microsoft, apple ..etc) then post it as a feature request and I'll get right on it.</p>
+
+== Using Compatibility Mode ==
+
+<p>CardMe by default reads and writes VCards in standard RFC-2426 mode which strictly adheres to the RFC Standard. For CardMe to support and work with many programs there have been some compatibility modes built in. These modes are turned on / off in 2 places.
+<ol>
+  <li>VCardEngine for reading</li>
+  <li>VCardWriter for writing</li>
+</ol>
+</p>
+
+<p>These compatibility modes need to be set before writing or parsing, like so
+<pre>
+VCardEngine vcardEngine = new VCardEngine();
+vcardEngine.setCompatibilityMode(CompatibilityMode.MS_OUTLOOK);
+</pre>
+</p>
+
+<p>For writing you can set a compatibility mode and a folding scheme.
+<pre>
+VCardWriter writer = new VCardWriter();
+writer.setCompatibilityMode(CompatibilityMode.MS_OUTLOOK);
+writer.setFoldingScheme(FoldingScheme.MS_OUTLOOK);
+</pre>
+</p>
+
+<p>Of course you can intermix the modes to achieve whatever result you wish. With the writer and engine you can change the modes per vcard. Since it's done because when cardme writes or reads a vcard it is done via the VCardEngine.parse() method and then VCardWriter.setVCard() method. So the code snip below shows how we do such a thing.
+
+<pre>
+VCardEngine vcardEngine = new VCardEngine();
+vcardEngine.setCompatibilityMode(CompatibilityMode.MS_OUTLOOK);
+String myOutlookCard = vcardEngine.parse("/home/george/test.vcf");
+
+vcardEngine.setCompatibilityMode(CompatibilityMode.RFC2426);
+String myNormalCard = vcardEngine.parse("/home/george/test2.vcf");
+
+VCardWriter writer = new VCardWriter();
+writer.setCompatibilityMode(CompatibilityMode.MS_OUTLOOK);
+writer.setFoldingScheme(FoldingScheme.MS_OUTLOOK);
+writer.setVCard(myOutlookVCard);
+String outlookCard = writer.buildVCardString();
+
+writer.setCompatibilityMode(CompatibilityMode.RFC2426);
+writer.setFoldingScheme(FoldingScheme.RFC2426);
+writer.setVCard(myNormalVCard);
+String normalCard = writer.buildVCardString();
+</pre>
+</p>
+
