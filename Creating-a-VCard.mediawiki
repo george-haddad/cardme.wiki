@@ -1,0 +1,728 @@
+== The Basics ==
+
+CardMe holds 3 basic Java interfaces to be used with VCards
+
+<ul>
+  <li>'''VCard:''' The main interface of a RFC-2426 VCard</li>
+  <li>'''VCardErrorHandling:''' Adds methods for robust error handling</li>
+  <li>'''Persistable:''' Adds support for persisting to a database</li>
+</ul>
+
+A standard implementation of the above is provided as <code>VCardImpl</code>
+
+A VCard is represented as a collection of &quot;Features&quot; these features are represented as Java interfaces and their implementations are called &quot;Types&quot;
+
+<ul>
+  <li>'''NameFeature''' => ''NameType''
+</ul>
+
+All Types implement a feature and extend a common class <code>Type</code>. For example NameType extends Type and implements NameFeature. Also for the types that can hold parameter types they will also have similar names like AddressParamterType goes with AddressType.
+
+== You First VCard ==
+
+Create a simple VCard from scratch.
+
+<pre>
+VCard vcard = new VCardImpl();
+vcard.setVersion(new VersionType(VCardVersion.V3_0));
+
+NameType name = new NameType();
+name.setFamilyName("Doe");
+name.setGivenName("John");
+name.addHonorificPrefix("Mr.");
+
+vcard.setName(name);
+vcard.setFormattedName(new FormattedNameType("John \"Johny\" Doe"));
+</pre>
+
+That's it. A VCard must have a minimum of 2 types, Name and Formatted Name or (N and FN).
+
+== Address ==
+
+<p>'''RFC 2426'''<br/>
+'''3.2.1 ADR Type Definition'''
+<ul>
+  <li>'''Type name:''' ADR</li>
+  <li>'''Type purpose:''' To specify the components of the delivery address for the vCard object.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single structured text value, separated by the SEMI-COLON character (ASCII decimal 59).</li>
+  <li><b>Type special note:</b> The structured type value consists of a sequence of address components. The component values MUST be specified in their corresponding position. The structured type value corresponds, in sequence, to the post office box; the extended address; the street address; the locality (e.g., city); the region (e.g., state or province); the postal code; the country name. When a component value is missing, the associated component separator MUST still be specified.</li>
+</ul>
+</p>
+
+<pre>
+AddressFeature address1 = new AddressType();
+address1.setCharset("UTF-8");
+address1.setExtendedAddress("");
+address1.setCountryName("U.S.A.");
+address1.setLocality("New York");
+address1.setRegion("New York");
+address1.setPostalCode("NYC887");
+address1.setPostOfficeBox("25334");
+address1.setStreetAddress("South cresent drive, Building 5, 3rd floor");
+address1.addAddressParameterType(AddressParameterType.HOME);
+address1.addAddressParameterType(AddressParameterType.PARCEL);
+address1.addAddressParameterType(AddressParameterType.PREF);
+address1.addExtendedAddressParameterType(new XAddressParameterType("CUSTOM-PARAM-TYPE"));
+address1.addExtendedAddressParameterType(new XAddressParameterType("CUSTOM-PARAM-TYPE", "WITH-CUSTOM-VALUE"));
+
+vcard.addAddress(address1);
+</pre>
+
+== Agent ==
+
+<p>'''RFC 2426'''<br/>
+'''3.5.4 AGENT Type Definition'''
+<ul>
+  <li>'''Type name:''' AGENT</li>
+  <li>'''Type purpose:''' To specify information about another person who will act on behalf of the individual or resource associated with the vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' The default is a single vcard value. It can also be reset to either a single text or uri value. The text value can be used to specify textual information. The uri value can be used to specify information outside of this MIME entity.</li>
+  <li>'''Type special note:''' This type typically is used to specify an area administrator, assistant, or secretary for the individual associated with the vCard. A key characteristic of the Agent type is that it represents somebody or something that is separately addressable.</li>
+</ul>
+</p>
+
+<pre>
+VCard agentVCard = new VCardImpl();
+agentVCard.setName(new NameType("Doe", "John"));
+agentVCard.setFormattedName(new FormattedNameType("John Doe"));
+
+vcard.setAgent(agentVCard);
+</pre>
+
+== Begin ==
+
+<p>'''RFC 2426'''<br/>
+'''2.1.1 BEGIN and END Type'''
+<ul>
+  <li>'''Type name:''' BEGIN</li>
+  <li>'''Type purpose:''' To specify the beginning of the vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' The content entity MUST begin with the BEGIN type with a value of &quot;VCARD&quot;. The content entity MUST end with the END type with a value of &quot;VCARD&quot;.</li>
+</ul>
+</p>
+
+Automatically added in a VCard upon construction.
+
+== Birthday ==
+
+<p>'''RFC 2426'''<br/>
+'''3.1.5 BDAY Type Definition'''
+<ul>
+ <li>'''Type name:''' BDAY</li>
+ <li>'''Type purpose:''' To specify the birth date of the object the vCard represents.</li>
+ <li>'''Type encoding:''' 8bit</li>
+ <li>'''Type value:''' The default is a single date value. It can also be reset to a single date-time value.</li>
+ <li>'''Type special note:''' None</li>
+</ul>
+</p>
+
+<pre>
+Calendar birthday = Calendar.getInstance();
+birthday.clear();
+birthday.set(Calendar.YEAR, 1980);
+birthday.set(Calendar.MONTH, 4);
+birthday.set(Calendar.DAY_OF_MONTH, 21);
+
+vcard.setBirthday(new BirthdayType(birthday));
+</pre>
+
+== Categories ==
+
+<p>'''RFC 2426'''<br/>
+'''3.6.1 CATEGORIES Type Definition'''
+<ul>
+ <li>'''Type name:''' CATEGORIES</li>
+ <li>'''Type purpose:''' To specify application category information about the vCard.</li>
+ <li>'''Type encoding:''' 8bit</li>
+ <li>'''Type value:''' One or more text values separated by a COMMA character (ASCII decimal 44).</li>
+ <li>'''Type special note:''' </li>
+</ul>
+</p>
+
+<pre>
+CategoriesFeature categories = new CategoriesType();
+categories.addCategory("Category 1");
+categories.addCategory("Category 2");
+categories.addCategory("Category 3");
+
+vcard.setCategories(categories);
+</pre>
+
+== Class ==
+
+<p>'''RFC 2426'''<br/>
+'''3.7.1 CLASS Type Definition'''
+<ul>
+  <li>'''Type name:''' CLASS</li>
+  <li>'''Type purpose:''' To specify the access classification for a vCard object.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' An access classification is only one component of the general security model for a directory service. The classification attribute provides a method of capturing the intent of the owner for general access to information described by the vCard object.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setSecurityClass(new ClassType("Public"));
+</pre>
+
+== Displayable Name ==
+
+<p>'''RFC 2426'''<br/>
+'''2.1.2 NAME Type Definition'''
+<ul>
+  <li>'''Type name:''' NAME</li>
+  <li>'''Type purpose:''' To specify the presentation text associated with the source for the vCard, as specified in the SOURCE type.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' If the NAME type is present, then its value is the displayable, presentation text associated with the source for the vCard, as specified in the SOURCE type.</li>
+</ul>
+</p>
+
+<pre>
+DisplayableNameFeature displayableName = new DisplayableNameType();
+displayableName.setName("VCard for John Doe");
+vcard.setDisplayableNameFeature(displayableName);
+</pre>
+
+== Email ==
+
+<p>'''RFC 2426'''<br/>
+'''3.3.2 EMAIL Type Definition'''
+<ul>
+  <li>'''Type name:''' EMAIL</li>
+  <li>'''Type purpose:''' To specify the electronic mail address for communication with the object the vCard represents.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' The type can include the type parameter "TYPE" to specify the format or preference of the electronic mail address. The TYPE parameter values can include: "internet" to indicate an Internet addressing type, "x400" to indicate a X.400 addressing type or "pref" to indicate a preferred-use email address when more than one is specified. Another IANA registered address type can also be specified. The default email type is "internet". A non-standard value can also be specified.</li>
+</ul>
+</p>
+
+<pre>
+EmailFeature email = new EmailType();
+email.setEmail("john.doe@ibm.com");
+email.addEmailParameterType(EmailParameterType.IBMMAIL);
+email.addEmailParameterType(EmailParameterType.INTERNET);
+email.addEmailParameterType(EmailParameterType.PREF);
+email.setCharset("UTF-8");
+
+vcard.addEmail(email);
+vcard.addEmail(new EmailType("billy_bob@gmail.com"));
+</pre>
+
+== End ==
+
+<p>'''RFC 2426'''<br/>
+'''2.1.1 BEGIN and END Type'''
+<ul>
+  <li>'''Type name:''' END</li>
+  <li>'''Type purpose:''' To specify the end of the vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' The content entity MUST begin with the BEGIN type with a value of &quot;VCARD&quot;. The content entity MUST end with the END type with a value of &quot;VCARD&quot;.</li>
+</ul>
+</p>
+
+Automatically added in VCard upon construction.
+
+== Extended ==
+
+<p>'''RFC 2426'''<br/>
+'''3.8 Extended Types'''
+<ul>
+  <li>'''Type name:''' X-</li>
+  <li>'''Type purpose:''' The types defined by this document can be extended with private types using the non-standard, private values mechanism defined in [RFC 2045]. Non-standard, private types with a name starting with "X-" may be defined bilaterally between two cooperating agents without outside registration or standardization.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single line of text.</li>
+  <li>'''Type special note:''' None</li>
+</ul>
+</p>
+
+<pre>
+ExtendedFeature xGenerator = new ExtendedType("X-GENERATOR", "Cardme Generator");
+vcard.addExtendedType(xGenerator);
+</pre>
+
+== Formatted Name ==
+
+<p>'''RFC 2426'''<br/>
+'''3.1.1 FN Type Definition'''
+<ul>
+  <li>'''Type name:''' FN</li>
+  <li>'''Type purpose:''' To specify the formatted text corresponding to the name of the object the vCard represents.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special notes:''' This type is based on the semantics of the X.520 Common Name attribute. The property MUST be present in the vCard object.</li>
+</ul>
+</p>
+
+<pre>
+FormattedNameFeature formattedName = new FormattedNameType();
+formattedName.setFormattedName("John \"Johny\" Doe");
+formattedName.setCharset(Charset.forName("UTF-8"));
+formattedName.setLanguage(LanguageType.EN);
+vcard.setFormattedName(formattedName);
+</pre>
+
+== Geographic Position (GEO) ==
+
+<p>'''RFC 2426'''<br/>
+'''3.4.2 GEO Type Definition'''
+<ul>
+  <li>'''Type name:''' GEO</li>
+  <li>'''Type purpose:''' To specify information related to the global positioning of the object the vCard represents.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single structured value consisting of two float values separated by the SEMI-COLON character (ASCII decimal 59).</li>
+  <li>'''Type special note:''' This type specifies information related to the global position of the object associated with the vCard. The value specifies latitude and longitude, in that order (i.e., "LAT LON" ordering). The longitude represents the location east and west of the prime meridian as a positive or negative real number, respectively. The latitude represents the location north and south of the equator as a positive or negative real number, respectively. The longitude and latitude values MUST be specified as decimal degrees and should be specified to six decimal places. This will allow for granularity within a meter of the geographical position. The text components are separated by the SEMI-COLON character (ASCII decimal 59). The simple formula for converting degrees-minutes-seconds into decimal degrees is: decimal = degrees + minutes/60 + seconds/3600.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setGeographicPosition(new GeographicPositionType(3.4f, -2.6f));
+</pre>
+
+== Key ==
+
+<p>'''RFC 2426'''<br/>
+'''3.7.2 KEY Type Definition'''
+<ul>
+  <li>'''Type name:''' KEY</li>
+  <li>'''Type purpose:''' To specify a public key or authentication certificate associated with the object that the vCard represents.</li>
+  <li>'''Type encoding:''' The encoding MUST be reset to "b" using the ENCODING parameter in order to specify inline, encoded binary data. If the value is a text value, then the default encoding of 8bit is used and no explicit ENCODING parameter is needed.</li>
+  <li>'''Type value:''' A single value. The default is binary. It can also be reset to text value. The text value can be used to specify a text key.</li>
+  <li>'''Type special note:''' The type can also include the type parameter TYPE to specify the public key or authentication certificate format. The parameter type should specify an IANA registered public key or authentication certificate format. The parameter type can also specify a non-standard format.</li>
+</ul>
+</p>
+
+<pre>
+KeyFeature key = new KeyType();
+key.setKeyTextType(KeyTextType.GPG);
+key.setEncodingType(EncodingType.BINARY);
+byte[] keyBytes = Util.getFileAsBytes(new File("/home/george/mykey.gpg"));
+key.setKey(keyBytes);
+vcard.addKey(key);
+</pre>
+
+== Label ==
+
+<p>'''RFC 2426'''<br/>
+'''3.2.2 LABEL Type Definition'''
+<ul>
+ <li>'''Type name:''' LABEL</li>
+ <li>'''Type purpose:''' To specify the formatted text corresponding to delivery address of the object the vCard represents.</li>
+ <li>'''Type encoding:''' 8bit</li>
+ <li>'''Type value:''' A single structured text value, separated by the SEMI-COLON character (ASCII decimal 59).</li>
+ <li>'''Type special note:''' The type value is formatted text that can be used to present a delivery address label for the vCard object. The type can include the type parameter "TYPE" to specify delivery label type. The TYPE parameter values can include "dom" to indicate a domestic delivery label; "intl" to indicate an international delivery label; "postal" to indicate a postal delivery label; "parcel" to indicate a parcel delivery label; "home" to indicate a delivery label for a residence; "work" to indicate delivery label for a place of work; and "pref" to indicate the preferred delivery label when more than one label is specified. These type parameter values can be specified as a parameter list (i.e., "TYPE=dom;TYPE=postal") or as a value list (i.e., "TYPE=dom,postal"). This type is based on semantics of the X.520 geographical and postal addressing attributes. The default is "TYPE=intl,postal,parcel,work". The default can be overridden to some other set of values by specifying one or more alternate values. For example, the default can be reset to "TYPE=intl,post,parcel,home" to specify an international delivery label for both postal and parcel delivery to a residential location.</li>
+</ul>
+</p>
+
+<pre>
+// Assume address1 was already created.
+
+LabelFeature labelForAddress1 = new LabelType();
+labelForAddress1.setCharset("UTF-8");
+labelForAddress1.addLabelParameterType(LabelParameterType.HOME);
+labelForAddress1.addLabelParameterType(LabelParameterType.PARCEL);
+labelForAddress1.addLabelParameterType(LabelParameterType.PREF);
+labelForAddress1.setLabel("John Doe\nNew York, NewYork,\nSouth Crecent Drive,\nBuilding 5, floor 3,\nUSA");
+vcard.setLabel(labelForAddress1, address1);
+</pre>
+
+== Logo ==
+
+<p>'''RFC 2426'''<br/>
+'''3.5.3 LOGO Type Definition'''
+<ul>
+  <li>'''Type name:''' LOGO</li>
+  <li>'''Type purpose:''' To specify a graphic image of a logo associated with the object the vCard represents.</li>
+  <li>'''Type encoding:''' The encoding MUST be reset to "b" using the ENCODING parameter in order to specify inline, encoded binary data. If the value is referenced by a URI value, then the default encoding of 8bit is used and no explicit ENCODING parameter is needed.</li>
+  <li>'''Type value:''' A single value. The default is binary value. It can also be reset to uri value. The uri value can be used to specify a value outside of this MIME entity.</li>
+  <li>'''Type special note:''' The type can include the type parameter "TYPE" to specify the graphic image format type. The TYPE parameter values MUST be one of the IANA registered image formats or a non-standard image format.</li>
+</ul>
+</p>
+
+<pre>
+LogoFeature logo = new LogoType();
+logo.setCompression(false);
+logo.setEncodingType(EncodingType.BINARY);
+logo.setImageMediaType(ImageMediaType.PNG);
+byte[] tuxPicture = Util.getFileAsBytes(new File("/home/george/images/smallTux.png"));
+logo.setLogo(tuxPicture);
+vcard.addLogo(logo);
+</pre>
+
+== Mailer ==
+
+<p>'''RFC 2426'''<br/>
+'''3.3.3 MAILER Type Definition'''
+<ul>
+  <li>'''Type name:''' MAILER</li>
+  <li>'''Type purpose:''' To specify the type of electronic mail software that is used by the individual associated with the vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' This information can provide assistance to a correspondent regarding the type of data representation which can be used, and how they can be packaged. This property is based on the private MIME type X-Mailer that is generally implemented by MIME user agent products.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setMailer(new MailerType("Mozilla Thunderbird"));
+</pre>
+
+== Name ==
+
+<p>'''RFC 2426'''<br/>
+'''3.1.2 N Type Definition'''
+<ul>
+  <li>'''Type name:''' N</li>
+  <li>'''Type purpose:''' To specify the components of the name of the object the vCard represents.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single structured text value. Each component can have multiple values.</li>
+  <li>'''Type special note:''' The structured type value corresponds, in sequence, to the Family Name, Given Name, Additional Names, Honorific Prefixes, and Honorific Suffixes. The text components are separated by the SEMI-COLON character (ASCII decimal 59). Individual text components can include multiple text values (e.g., multiple Additional Names) separated by the COMMA character (ASCII decimal 44). This type is based on the semantics of the X.520 individual name attributes. The property MUST be present in the vCard object.</li>
+</ul>
+</p>
+
+<pre>
+NameFeature name = new NameType();
+name.setFamilyName("Doe");
+name.setGivenName("John");
+name.addHonorificPrefix("Mr.");
+name.addHonorificSuffix("I");
+name.addAdditionalName("Johny");
+vcard.setName(name);
+</pre>
+
+Also
+
+<pre>
+NameFeature name = new NameType();
+name.setEncodingType(EncodingType.QUOTED_PRINTABLE);
+name.setCharset(Charset.forName("UTF-8"));
+name.setLanguage(LanguageType.EN);
+name.setFamilyName("DÖe");
+name.setGivenName("John");
+name.addHonorificPrefix("Mr.");
+name.addHonorificSuffix("I");
+name.addAdditionalName("Johny");
+vcard.setName(name);
+</pre>
+
+== Nickname ==
+
+<p>'''RFC 2426'''<br/>
+'''3.1.3 NICKNAME Type Definition'''
+<ul>
+  <li>'''Type name:''' NICKNAME</li>
+  <li>'''Type purpose:''' To specify the text corresponding to the nickname of the object the vCard represents.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' One or more text values separated by a COMMA character (ASCII decimal 44).</li>
+  <li>'''Type special note:''' The nickname is the descriptive name given instead of or in addition to the one belonging to a person, place, or thing. It can also be used to specify a familiar form of a proper name specified by the FN or N types.</li>
+</ul>
+</p>
+
+<pre>
+NicknameFeature nicknames = new NicknameType();
+nicknames.addNickname("Johny");
+nicknames.addNickname("JayJay");
+vcard.setNicknames(nicknames);
+</pre>
+
+== Note ==
+
+<p>'''RFC 2426'''<br/>
+'''3.6.2 NOTE Type Definition'''
+<ul>
+  <li>'''Type name:''' NOTE</li>
+  <li>'''Type purpose:''' To specify supplemental information or a comment that is associated with the vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' The type is based on the X.520 Description attribute.</li>
+</ul>
+</p>
+
+<pre>
+NoteFeature note = new NoteType();
+note.setNote("THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE\nARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE\nLIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR\nCONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF\nSUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS\nINTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN\nCONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)\nARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\nPOSSIBILITY OF SUCH DAMAGE.");
+vcard.addNote(note);
+</pre>
+
+== Organization ==
+
+<p>'''RFC 2426'''<br/>
+'''3.5.5 ORG Type Definition'''
+<ul>
+  <li>'''Type name:''' ORG</li>
+  <li>'''Type purpose:''' To specify the organizational name and units associated with the vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single structured text value consisting of components separated the SEMI-COLON character (ASCII decimal 59).</li>
+  <li>'''Type special note:''' The type is based on the X.520 Organization Name and Organization Unit attributes. The type value is a structured type consisting of the organization name, followed by one or more levels of organizational unit names.</li>
+</ul>
+</p>
+
+<pre>
+OrganizationFeature organizations = new OrganizationType();
+organizations.addOrganization("IBM");
+organizations.addOrganization("Oracle");
+vcard.setOrganizations(organizations);
+</pre>
+
+== Photo ==
+
+<p>'''RFC 2426'''<br/>
+'''3.1.4 PHOTO Type Definition'''
+<ul>
+  <li>'''Type name:''' PHOTO</li>
+  <li>'''Type purpose:''' To specify an image or photograph information that annotates some aspect of the object the vCard represents.</li>
+  <li>'''Type encoding:''' The encoding MUST be reset to "b" using the ENCODING parameter in order to specify inline, encoded binary data. If the value is referenced by a URI value, then the default encoding of 8bit is used and no explicit ENCODING parameter is needed.</li>
+  <li>'''Type value:''' A single value. The default is binary value. It can also be reset to uri value. The uri value can be used to specify a value outside of this MIME entity.</li>
+  <li>'''Type special note:''' The type can include the type parameter "TYPE" to specify the graphic image format type. The TYPE parameter values MUST be one of the IANA registered image formats or a non-standard image format.</li>
+</ul>
+</p>
+
+<pre>
+PhotoFeature photo = new PhotoType();
+photo.setCompression(true);
+photo.setEncodingType(EncodingType.BINARY);
+photo.setImageMediaType(ImageMediaType.PNG);
+byte[] tuxPicture = Util.getFileAsBytes(new File("/home/george/images/smallTux.png"));
+photo.setPhoto(tuxPicture);
+vcard.addPhoto(photo);
+</pre>
+
+== Product Id ==
+
+<p>'''RFC 2426'''<br/>
+'''3.6.3 PRODID Type Definition'''
+<ul>
+  <li>'''Type name:''' PRODID</li>
+  <li>'''Type purpose:''' To specify the identifier for the product that created the vCard object.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' Implementations SHOULD use a method such as that specified for Formal Public Identifiers in ISO 9070 to assure that the text value is unique.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setProductId(new ProductIdType("31e78c0d-fb07-479d-b6af-95a9a3f2916f"));
+</pre>
+
+== Profile ==
+
+<p>'''RFC 2426'''<br/>
+'''2.1.3 PROFILE Type Definition'''
+<ul>
+  <li>'''Type name:''' PROFILE</li>
+  <li>'''Type purpose:''' N/A.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' If the PROFILE type is present, then its value MUST be &quot;VCARD&quot;.</li>
+</ul>
+</p>
+
+<pre>
+ProfileFeature profile = new ProfileType();
+profile.setProfile("VCard");
+vcard.setProfile(profile);
+</pre>
+
+== Revision ==
+
+<p>'''RFC 2426'''<br/>
+'''3.6.4 REV Type Definition'''
+<ul>
+  <li>'''Type name:''' REV</li>
+  <li>'''Type purpose:''' To specify revision information about the current vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' The default is a single date-time value. Can also be reset to a single date value.</li>
+  <li>'''Type special note:''' The value distinguishes the current revision of the information in this vCard for other renditions of the information.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setRevision(new RevisionType(Calendar.getInstance()));
+</pre>
+
+== Role ==
+
+<p>'''RFC 2426'''<br/>
+'''3.5.2 ROLE Type Definition'''
+<ul>
+  <li>'''Type name:''' ROLE</li>
+  <li>'''Type purpose:''' To specify information concerning the role, occupation, or business category of the object the vCard represents.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' This type is based on the X.520 Business Category explanatory attribute. This property is included as an organizational type to avoid confusion with the semantics of the TITLE type and incorrect usage of that type when the semantics of this type is intended.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setRole(new RoleType("Programmer"));
+</pre>
+
+== Sort String ==
+
+<p>'''RFC 2426'''<br/>
+'''3.6.5 SORT-STRING Type Definition'''
+<ul>
+  <li>'''Type name:''' SORT-STRING</li>
+  <li>'''Type purpose:''' To specify the family name or given name text to be used for national-language-specific sorting of the FN and N types.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' The sort string is used to provide family name or given name text that is to be used in locale- or national-language- specific sorting of the formatted name and structured name types. Without this information, sorting algorithms could incorrectly sort this vCard within a sequence of sorted vCards.  When this type is present in a vCard, then this family name or given name value is used for sorting the vCard.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setSortString(new SortStringType("JOHN"));
+</pre>
+
+== Sound ==
+
+<p>'''RFC 2426'''<br/>
+'''3.6.6 SOUND Type Definition'''
+<ul>
+  <li>'''Type name:''' SOUND</li>
+  <li>'''Type purpose:''' To specify a digital sound content information that annotates some aspect of the vCard. By default this type is used to specify the proper pronunciation of the name type value of the vCard.</li>
+  <li>'''Type encoding:''' The encoding MUST be reset to "b" using the ENCODING parameter in order to specify inline, encoded binary data. If the value is referenced by a URI value, then the default encoding of 8bit is used and no explicit ENCODING parameter is needed.</li>
+  <li>'''Type value:''' A single value. The default is binary value. It can also be reset to uri value. The uri value can be used to specify a value outside of this MIME entity.</li>
+  <li>'''Type special note:''' The type can include the type parameter "TYPE" to specify the audio format type. The TYPE parameter values MUST be one of the IANA registered audio formats or a non-standard audio format.</li>
+</ul>
+</p>
+
+<pre>
+SoundFeature sound = new SoundType();
+sound.setCompression(true);
+sound.setEncodingType(EncodingType.BINARY);
+sound.setAudioMediaType(AudioMediaType.OGG);
+sound.setSoundURI(new File("/home/george/sounds/myvoice.ogg").toURI());
+vcard.addSound(sound);
+</pre>
+
+== Source ==
+
+<p>'''RFC 2426'''<br/>
+'''2.1.4 SOURCE Type Definition'''
+<ul>
+  <li>'''Type name:''' SOURCE</li>
+  <li>'''Type purpose:''' If the SOURCE type is present, then its value provides information how to find the source for the vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+</ul>
+</p>
+
+<pre>
+SourceFeature source = new SourceType();
+source.setSource("Whatever");
+vcard.setSource(source);
+</pre>
+
+== Telephone ==
+
+<p>'''RFC 2426'''<br/>
+'''3.3.1 TEL Type Definition'''
+<ul>
+  <li>'''Type name:''' TEL</li>
+  <li>'''Type purpose:''' To specify the telephone number for telephony communication with the object the vCard represents.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single phone-number value.</li>
+  <li>'''Type special note:''' The value of this type is specified in a canonical form in order to specify an unambiguous representation of the globally unique telephone endpoint. This type is based on the X.500 Telephone Number attribute.</li>
+</ul>
+</p>
+
+<pre>
+TelephoneFeature telephone = new TelephoneType();
+telephone.setCharset("UTF-8");
+telephone.setTelephone("+1 (212) 204-34456");
+telephone.addTelephoneParameterType(TelephoneParameterType.CELL);
+telephone.addTelephoneParameterType(TelephoneParameterType.HOME);
+telephone.setParameterTypeStyle(ParameterTypeStyle.PARAMETER_VALUE_LIST);
+vcard.addTelephoneNumber(telephone);
+</pre>
+
+== Time Zone ==
+
+<p>'''RFC 2426'''<br/>
+'''3.4.1 TZ Type Definition'''
+<ul>
+  <li>'''Type name:''' TZ</li>
+  <li>'''Type purpose:''' To specify information related to the time zone of the object the vCard represents.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' The default is a single utc-offset value. It can also be reset to a single text value.</li>
+  <li>'''Type special note:''' The type value consists of a single value.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setTimeZone(new TimeZoneType(TimeZone.getTimeZone("UTC")));
+</pre>
+
+== Title ==
+
+<p>'''RFC 2426'''<br/>
+'''3.5.1 TITLE Type Definition'''
+<ul>
+  <li>'''Type name:''' TITLE</li>
+  <li>'''Type purpose:''' To specify the job title, functional position or function of the object the vCard represents.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' This type is based on the X.520 Title attribute.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setTitle(new TitleType("Generic Programmer"));
+</pre>
+
+== UID ==
+
+<p>'''RFC 2426'''<br/>
+'''3.6.7 UID Type Definition'''
+<ul>
+  <li>'''Type name:''' UID</li>
+  <li>'''Type purpose:''' To specify a value that represents a globally unique identifier corresponding to the individual or resource associated with the vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' The type is used to uniquely identify the object that the vCard represents.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setUID(new UIDType("c0ff639f-9633-4e57-bcfd-55079cfd9d65"));
+</pre>
+
+== URL ==
+
+<p>'''RFC 2426'''<br/>
+'''3.6.8 URL Type Definition'''
+<ul>
+  <li>'''Type name:''' URL</li>
+  <li>'''Type purpose:''' To specify a uniform resource locator associated with the object that the vCard refers to.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single uri value.</li>
+  <li>'''Type special note:''' None</li>
+</ul>
+</p>
+
+<pre>
+vcard.addURL(new URLType(new URL("http://www.oracle.com")));
+</pre>
+
+== Version ==
+
+<p>'''RFC 2426'''<br/>
+'''3.6.9 VERSION Type Definition'''
+<ul>
+  <li>'''Type name:''' VERSION</li>
+  <li>'''Type purpose:''' To specify the version of the vCard specification used to format this vCard.</li>
+  <li>'''Type encoding:''' 8bit</li>
+  <li>'''Type value:''' A single text value.</li>
+  <li>'''Type special note:''' The property MUST be present in the vCard object. The value MUST be "3.0" if the vCard corresponds to this specification.</li>
+</ul>
+</p>
+
+<pre>
+vcard.setVersion(new VersionType(VCardVersion.V3_0));
+</pre>
+
+If not set then it will default to 3.0
+
